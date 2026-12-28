@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <title>Mindbody invoice prep - table-only v4</title>
+  <style>
+    :root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#23322f;background:#f5f6f2;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;--ink:#23322f;--muted:#74817b;--line:#e4e9e3;--green:#284b43;--paper:#fff}
+    *{box-sizing:border-box}body{margin:0;min-width:320px}button,input,select{font:inherit}.shell{max-width:1032px;margin:auto;padding:0 32px 32px}.topbar{height:74px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e6e9e3}.brand{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;letter-spacing:-.3px}.brand b{font-weight:500;color:#819089}.brand-mark{width:28px;height:28px;display:grid;place-items:center;background:var(--green);color:white;border-radius:9px 9px 9px 3px;font-family:Georgia,serif;font-size:20px}.local-badge{border:1px solid #dfe6dc;background:white;border-radius:99px;padding:8px 11px;color:#62726a;font-size:11px}.local-badge i{display:inline-block;margin-right:6px;width:7px;height:7px;background:#52966b;border-radius:50%}
+    .intro{padding:48px 0 30px;max-width:650px}.eyebrow{color:#789082;font-size:10px;font-weight:700;letter-spacing:1.55px;margin:0 0 14px}h1{margin:0;font:400 clamp(38px,5vw,54px)/1.07 Georgia,serif;color:#203d35;letter-spacing:-.8px}h1 em{color:#52806c}.intro-copy{color:#75827d;font-size:14px;line-height:1.7;max-width:590px;margin:17px 0 0}
+    .steps{display:flex;border-block:1px solid #e3e8e1;margin:0 0 22px;padding:15px 3px}.step{flex:1;display:flex;gap:10px;align-items:center;color:#96a19b}.step>span{width:26px;height:26px;display:grid;place-items:center;border:1px solid #dfe5df;border-radius:50%;font-size:10px}.step.active>span{background:#e5efe5;border-color:#cee0d0;color:#355d4d}.step b,.step small{display:block}.step b{font-size:11px;font-weight:600;color:#687670}.step.active b{color:#304d42}.step small{margin-top:2px;font-size:10px;color:#9aa59f}
+    .panel,.period-card{background:white;border:1px solid var(--line);border-radius:11px}.panel{padding:22px}.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:17px}.panel-heading>div{display:flex;align-items:center;gap:11px}.panel-heading h2{font-size:15px;margin:0;font-weight:600}.panel-heading p{font-size:11px;color:var(--muted);margin:0}.section-number{background:#edf4ed;color:#47745b;border-radius:7px;width:26px;height:26px;display:grid;place-items:center;font-size:10px;font-weight:700}
+    .dropzone,.compact-dropzone{display:flex;align-items:center;gap:13px;border:1px dashed #cbd9ce;border-radius:8px;cursor:pointer;transition:background .15s,border-color .15s}.dropzone{min-height:78px;padding:13px 15px}.dropzone:hover,.compact-dropzone:hover{border-color:#83aa8f;background:#fbfdf9}.dropzone.has-file,.compact-dropzone.has-file{border-style:solid;background:#fbfdf9}input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}.upload-icon{width:34px;height:34px;display:grid;place-items:center;background:#edf4ed;border-radius:8px;color:#4a795e;font-size:19px}.dropzone b,.dropzone small,.compact-dropzone b,.compact-dropzone small{display:block}.dropzone b,.compact-dropzone b{font-size:12px;font-weight:600;color:#35453f}.dropzone small,.compact-dropzone small{color:#8c9892;font-size:10px;margin-top:4px}.browse{margin-left:auto;padding:7px 10px;border:1px solid #dfe5df;border-radius:6px;color:#52635c;font-size:10px;font-weight:600;white-space:nowrap}
+    .field-row{display:grid;gap:6px}.payout-select-row{grid-template-columns:175px 1fr;align-items:center;margin-top:17px}.payout-select-row>label,.invoice-number label{font-size:11px;color:#596961;font-weight:600}select,.field-row input{width:100%;padding:9px 10px;border:1px solid #dfe5df;border-radius:6px;background:white;color:#35453f;outline:none;font-size:11px}select:focus,.field-row input:focus,.amount-row input:focus{border-color:#7ba58a;box-shadow:0 0 0 2px #e6f0e7}.field-hint{grid-column:2;color:#929e97;font-size:10px;margin-top:-1px}
+    .periods{margin-top:27px}.period-heading{margin:0 0 13px}.period-card{overflow:hidden;margin-bottom:14px}.period-card-head{display:flex;align-items:center;justify-content:space-between;padding:17px 20px 14px;border-bottom:1px solid #edf0ec}.period-tag{display:inline-block;background:#f1f5ee;color:#52735d;padding:4px 7px;border-radius:4px;font-size:9px;font-weight:700;letter-spacing:.5px}.period-card-head h3{margin:8px 0 4px;font-size:14px;font-weight:600}.period-card-head p{color:#87938d;margin:0;font-size:10px}.dot{padding:0 5px;color:#c2c9c4}.status-chip{border-radius:99px;padding:7px 10px;font-size:10px;white-space:nowrap;font-weight:600}.status-chip.pass{background:#eaf4ea;color:#367049}.status-chip.fail{background:#fcf0e9;color:#a7582a}.status-chip.pending{background:#f2f4f1;color:#76827b}
+    .period-grid{display:grid;grid-template-columns:1fr 315px}.period-left{padding:16px 19px 18px;border-right:1px solid #edf0ec}.period-right{background:#fcfdfb;padding:19px 17px}.compact-dropzone{min-height:58px;padding:9px 10px;gap:10px;border-radius:7px}.pdf-icon{display:grid;place-items:center;width:30px;height:32px;background:#f8efeb;color:#b76647;border-radius:5px;font-size:8px;font-weight:700}.compact-dropzone .browse{padding:6px 8px}.inline-warning{margin:8px 1px 0;color:#a45b33;font-size:10px}.invoice-number{grid-template-columns:1fr 1fr;align-items:center;margin:14px 0}.invoice-number input{padding:7px 8px;font-size:10px}
+    .dco-fields{border:1px solid #e9eee8;border-radius:7px;overflow:hidden}.table-head,.amount-row{display:grid;grid-template-columns:1fr 96px;gap:8px;padding:7px 10px;align-items:center}.table-head{background:#f5f7f3;color:#829087;text-transform:uppercase;letter-spacing:.7px;font-size:8px;font-weight:700}.table-head span:last-child{text-align:right}.amount-row{min-height:32px;border-top:1px solid #f0f2ef;font-size:10px;color:#506159}.amount-row input{width:100%;text-align:right;padding:4px 6px;border:1px solid transparent;background:#fafbf9;border-radius:4px;color:#35453f;font-size:10px;outline:none}    .amount-total{display:flex;justify-content:space-between;background:#f7faf6;padding:9px 10px;border-top:1px solid #e8eee6;font-size:11px;color:#314a3e}.amount-total strong{font-weight:700}
+    .summary-label{color:#839087;letter-spacing:.8px;font-size:8px;font-weight:700;padding-bottom:10px}.summary-line{display:flex;justify-content:space-between;color:#65736d;padding:7px 0;border-top:1px solid #edf0ec;font-size:10px}.summary-line b{color:#35463f;font-weight:600;font-variant-numeric:tabular-nums}.summary-line.payout-net{font-weight:700;color:#304f41;padding-top:10px}.summary-line.payout-net b{color:#304f41;font-size:12px}.warning-text{color:#b85e36!important}.tieouts{margin-top:15px;display:grid;gap:7px}.tieout{display:flex;gap:8px;align-items:flex-start;border-radius:6px;padding:8px;font-size:9px}.tieout.pass{background:#eef5ed;color:#477052}.tieout.fail{background:#fff2eb;color:#a5532a}.tieout-icon{font-weight:700;font-size:11px;margin-top:1px}.tieout b,.tieout small{display:block}.tieout b{font-size:9px;font-weight:700}.tieout small{margin-top:3px;font-variant-numeric:tabular-nums;font-size:9px;opacity:.85}.empty-tieouts{border:1px dashed #e2e8e1;color:#87938c;font-size:10px;line-height:1.5;padding:13px 10px;border-radius:6px}
+    .export-panel{background:#203e37;color:white;margin-top:22px;padding:22px 24px;border-radius:11px;display:flex;justify-content:space-between;align-items:center;gap:20px}.export-panel .eyebrow{color:#a7c7ae;font-size:9px;margin-bottom:9px}.export-panel h2{margin:0;font-size:16px;font-weight:600}.export-panel p:not(.eyebrow){color:#c0d0c4;max-width:580px;margin:7px 0 0;font-size:10px;line-height:1.6}.primary-button{background:white;color:#294d40;border:0;border-radius:6px;padding:12px 15px;font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer}.primary-button:hover:not(:disabled){background:#eaf2e9}.primary-button:disabled{background:#637a70;color:#c4d2c8;cursor:not-allowed}.privacy-note{color:#87938d;font-size:10px;text-align:center;margin:12px 0 28px;line-height:1.5}.notice{position:fixed;right:24px;bottom:20px;z-index:4;max-width:440px;border-radius:7px;padding:12px 15px;font-size:11px;box-shadow:0 8px 24px #17251d20}.notice.success{background:#eaf4ea;color:#326344;border:1px solid #d2e6d4}.notice.error{background:#fff0e9;color:#9b4e29;border:1px solid #f0d7c9}footer{border-top:1px solid #e3e8e1;padding-top:14px;display:flex;justify-content:space-between;color:#9aa49f;font-size:9px}
+    @media(max-width:760px){.shell{padding:0 17px 25px}.intro{padding:38px 0 26px}.steps{gap:8px}.step{gap:6px}.step small{display:none}.step b{font-size:9px}.panel{padding:16px}.panel-heading{display:block}.panel-heading p{margin:8px 0 0 37px}.payout-select-row{grid-template-columns:1fr}.field-hint{grid-column:1}.period-grid{grid-template-columns:1fr}.period-left{border-right:0;border-bottom:1px solid #edf0ec;padding:14px}.period-right{padding:15px}.period-card-head{align-items:flex-start;gap:10px;padding:15px}.status-chip{font-size:8px;padding:6px 7px}.export-panel{display:block;padding:19px}.primary-button{margin-top:15px;width:100%}footer{gap:12px;line-height:1.5}footer span:last-child{text-align:right}}
+    .app-layout{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+    .sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:30px 20px;background:#203e37;color:#fff}
+    .sidebar .brand{color:#fff;font-size:17px;font-weight:600;letter-spacing:-.25px}
+    .sidebar .brand b{color:#cfddd2;font-weight:600}
+    .sidebar .brand-mark{width:34px;height:34px;background:#f4f7f1;color:#284b43;font-size:23px}
+    .sidebar nav{margin-top:48px}
+    .sidebar-item{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:8px;background:#31584c;color:#fff;text-decoration:none;font-size:16px;font-weight:700}
+    .sidebar-icon{width:22px;height:22px;display:grid;place-items:center}
+    .sidebar-icon svg{width:21px;height:21px;stroke:currentColor}
+    .sidebar-bottom{margin-top:auto;padding:14px 8px;color:#d4e0d7;font-size:13px;font-weight:600}
+    .sidebar-bottom i{display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#79c18b}
+    .upload-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+    .upload-pair .panel{min-width:0}
+    .dco-upload-list{margin-top:14px;color:#40534a;font-size:13px;font-weight:600;line-height:1.55}
+    .dco-upload-list:empty{display:none}
+    .dco-upload-list p{margin:8px 0 0;padding:9px 11px;background:#f4f7f2;border-radius:6px;overflow-wrap:anywhere}
+    .dco-period-picker{display:grid;grid-template-columns:1fr;gap:7px;margin:0 0 16px}
+    .dco-period-picker label{font-size:13px;font-weight:700;color:#3f5147}
+    .shell{width:100%;max-width:none;margin:0;padding:0 clamp(28px,4vw,68px) 48px}
+    .topbar{height:78px;justify-content:flex-end}
+    .local-badge{font-size:14px;font-weight:600;color:#40534a;padding:10px 14px}
+    .intro{max-width:900px;padding:48px 0 35px}
+    .eyebrow{font-size:13px;color:#527360;letter-spacing:1.35px}
+    h1{font-size:clamp(48px,5.2vw,70px);font-weight:500;line-height:1.08;letter-spacing:-1px}
+    .intro-copy{max-width:790px;color:#4f5f58;font-size:18px;font-weight:500;line-height:1.65}
+    .steps{padding:20px 4px;margin-bottom:26px}
+    .step{gap:13px}
+    .step>span{width:34px;height:34px;font-size:13px;font-weight:700;color:#5d6c64}
+    .step b{font-size:15px;font-weight:700;color:#46564f}
+    .step small{font-size:13px;color:#66766d;font-weight:500}
+    .panel{padding:28px}
+    .panel-heading h2{font-size:20px;font-weight:700}
+    .panel-heading p{font-size:14px;color:#526259;font-weight:500}
+    .section-number{width:32px;height:32px;font-size:13px}
+    .dropzone{min-height:94px;padding:17px 19px}
+    .upload-icon{width:42px;height:42px;font-size:23px}
+    .dropzone b,.compact-dropzone b{font-size:15px;font-weight:700}
+    .dropzone small,.compact-dropzone small{font-size:13px;color:#53645a;font-weight:500}
+    .browse{font-size:13px;font-weight:700;padding:9px 13px;color:#354c40}
+    .payout-select-row{grid-template-columns:210px 1fr}
+    .payout-select-row>label,.invoice-number label{font-size:14px;font-weight:700;color:#3f5147}
+    select,.field-row input{font-size:14px;padding:12px}
+    .field-hint{font-size:13px;color:#53645a}
+    .periods{margin-top:36px}
+    .period-heading{margin-bottom:18px}
+    .period-card{margin-bottom:20px}
+    .period-card-head{padding:22px 24px 18px}
+    .period-tag{font-size:12px;font-weight:700;padding:6px 9px}
+    .period-card-head h3{font-size:19px;font-weight:700}
+    .period-card-head p{font-size:13px;color:#53645a;font-weight:500}
+    .status-chip{font-size:13px;font-weight:700;padding:9px 12px}
+    .period-grid{grid-template-columns:minmax(0,1fr) 370px}
+    .period-left{padding:22px 24px 24px}
+    .period-right{padding:24px}
+    .compact-dropzone{min-height:72px;padding:12px;gap:13px}
+    .pdf-icon{width:38px;height:40px;font-size:11px}
+    .compact-dropzone .browse{padding:8px 10px}
+    .inline-warning{font-size:13px;font-weight:600;line-height:1.5}
+    .invoice-number{margin:18px 0}
+    .invoice-number input{font-size:14px;padding:10px}
+    .table-head,.amount-row{grid-template-columns:1fr 120px;padding:10px 13px;gap:12px}
+    .table-head{font-size:11px;letter-spacing:.6px}
+    .amount-row{min-height:44px;font-size:14px;font-weight:600;color:#35483e}
+    .amount-row input{font-size:14px;font-weight:600;padding:8px}
+    .amount-total{font-size:15px;font-weight:700;padding:12px 13px}
+    .summary-label{font-size:11px;color:#52665a;letter-spacing:.8px;padding-bottom:13px}
+    .summary-line{font-size:14px;color:#46584e;padding:10px 0;font-weight:500}
+    .summary-line b{font-size:14px;font-weight:700;color:#263b30}
+    .summary-line.payout-net b{font-size:17px}
+    .tieouts{gap:9px;margin-top:18px}
+    .tieout{padding:11px;gap:10px;font-size:12px}
+    .tieout-icon{font-size:14px}
+    .tieout b,.tieout small{font-size:12px;font-weight:700}
+    .tieout small{font-weight:600;line-height:1.45}
+    .empty-tieouts{font-size:13px;line-height:1.55;font-weight:500}
+    .export-panel{padding:28px 30px;margin-top:28px}
+    .export-panel .eyebrow{font-size:11px}
+    .export-panel h2{font-size:21px;font-weight:700}
+    .export-panel p:not(.eyebrow){font-size:14px;color:#e0e9e1;font-weight:500}
+    .primary-button{font-size:14px;font-weight:700;padding:15px 18px}
+    .privacy-note{font-size:13px;color:#53645a;font-weight:500}
+    footer{font-size:12px;color:#53645a;font-weight:500;padding-top:18px}
+    @media(max-width:1000px){.app-layout{grid-template-columns:220px minmax(0,1fr)}.period-grid{grid-template-columns:minmax(0,1fr) 320px}.shell{padding-inline:28px}}
+    @media(max-width:850px){.upload-pair{grid-template-columns:1fr}}
+    @media(max-width:760px){.app-layout{display:block}.sidebar{position:static;height:auto;min-height:0;flex-direction:row;align-items:center;justify-content:space-between;padding:12px 17px}.sidebar nav{margin:0}.sidebar-item{padding:9px 11px;font-size:14px}.sidebar-bottom{display:none}.sidebar .brand{font-size:15px}.sidebar .brand-mark{width:30px;height:30px;font-size:20px}.shell{padding:0 17px 28px}.topbar{height:60px}.intro{padding:30px 0 24px}.intro-copy{font-size:16px}.steps{padding:14px 1px}.step b{font-size:12px}.step>span{width:30px;height:30px}.panel{padding:18px}.panel-heading h2{font-size:18px}.panel-heading p{font-size:13px;margin:8px 0 0 43px}.period-card-head h3{font-size:16px}.period-card-head p{font-size:12px}.period-left{padding:16px}.period-right{padding:18px}.amount-row{font-size:13px}.amount-row input{font-size:14px}.tieout b,.tieout small{font-size:11px}.export-panel h2{font-size:19px}footer{font-size:11px}}
+      .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.settings-grid label{font-size:13px;font-weight:600;color:#294d40;display:grid;gap:6px}.settings-grid input{width:100%;padding:10px;border:1px solid #dce4dc;border-radius:6px;font:inherit;background:#fff;color:#233b31}.invoice-preview{padding:18px;border-top:1px solid #e4ebe5;overflow:auto}.invoice-preview h3{margin:0 0 8px;color:#203e37}.invoice-preview table{border-collapse:collapse;width:100%;font-size:12px;margin-top:12px}.invoice-preview th,.invoice-preview td{padding:9px;border-bottom:1px solid #e5ebe5;text-align:left}.invoice-preview td:nth-child(n+2),.invoice-preview th:nth-child(n+2){text-align:right;white-space:nowrap}.invoice-preview .invoice-total{font-weight:700;background:#edf4ee}.invoice-actions{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}.invoice-actions button{background:#294d40;color:white;border:0;border-radius:6px;padding:11px 15px;cursor:pointer;font-weight:600}.invoice-actions button:disabled{opacity:.48;cursor:not-allowed}.warning-box{background:#fff4e2;border:1px solid #efd6ab;border-radius:6px;padding:12px;margin:12px 0;font-size:12px;color:#754b19}.warning-box label{display:flex;gap:7px;align-items:center}.detail-toggle{margin-top:12px;font-size:13px;font-weight:600;cursor:pointer;color:#294d40}@media(max-width:760px){.settings-grid{grid-template-columns:1fr}.invoice-preview{padding:12px}}
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+   <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">m</span><span>mindbody <b>invoice prep</b></span></div>
+    <nav aria-label="Main menu"><a class="sidebar-item" href="#invoice-workspace" aria-current="page"><span class="sidebar-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.75h10l4 4v12.5a.75.75 0 0 1-.75.75H5.75a.75.75 0 0 1-.75-.75V4.5a.75.75 0 0 1 .75-.75Z"/><path d="M14.5 4v4h4M8 12h8M8 16h8"/></svg></span><span>Invoice preparation</span></a></nav>
+    <div class="sidebar-bottom"><i></i>Local file processing</div>
+   </aside>
+  <main class="shell" id="invoice-workspace">
+    <header class="topbar"><span class="local-badge"><i></i> Files stay on this device</span></header>
+    <section class="intro"><p class="eyebrow">MINDBODY → QUICKBOOKS ONLINE</p><h1>Turn payout files into<br><em>invoice-ready reports.</em></h1><p class="intro-copy">Upload the Mindbody payout workbook and Daily Closeout PDFs. We’ll split sales by month, run the SOP tie-outs, and generate invoice PDFs and an Excel workbook.</p></section>
+    <section class="steps" aria-label="Workflow steps"><div class="step active"><span>01</span><div><b>Upload both reports</b><small>Payout workbook + DCO PDF</small></div></div><div class="step"><span>02</span><div><b>Match sales periods</b><small>One PDF per sales month</small></div></div><div class="step"><span>03</span><div><b>Export invoices</b><small>When tie-outs pass</small></div></div></section>
+    <section class="upload-pair" aria-label="Required source reports">
+      <section class="panel"><div class="panel-heading"><div><span class="section-number">1</span><h2>Mindbody payout report</h2></div><p>Excel workbook</p></div><label class="dropzone" id="payout-label" for="payout-file"><input id="payout-file" type="file" accept=".xlsx,.xlsm"><span class="upload-icon">↑</span><span><b id="payout-name">Choose a payout workbook</b><small>Excel · transaction dates, gross, fees and net</small></span><span class="browse">Browse files</span></label><div id="payout-picker"></div></section>
+      <section class="panel"><div class="panel-heading"><div><span class="section-number">2</span><h2>Daily Closeout report</h2></div><p>PDF · one per sales month</p></div><label class="dropzone" id="dco-label" for="dco-files"><input id="dco-files" type="file" accept=".pdf,application/pdf" multiple><span class="upload-icon">↑</span><span><b id="dco-name">Choose DCO PDF report(s)</b><small>PDF · sales, products, taxes and returns</small></span><span class="browse">Browse files</span></label><div id="dco-upload-list" class="dco-upload-list" aria-live="polite"></div></section>
+    </section>
+    <section class="panel" style="margin-top:18px">
+      <div class="panel-heading"><div><h2>Invoice settings</h2></div><p>Saved locally on this browser</p></div>
+      <div class="settings-grid">
+        <label>Company name<input id="company-name" type="text" value="New Core Pilates LLC"></label>
+        <label>Company address<input id="company-address" type="text" value="155 W 1st St, Oswego, NY 13126-2061"></label>
+        <label>Customer<input id="customer-name" type="text" value="Mindbody"></label>
+      </div>
+      <p class="field-hint">Invoice numbers are assigned in QuickBooks when booking. No invoice number is needed to download a draft.</p>
+    </section>
+    <section id="periods" class="periods" hidden></section>
+    <div id="export-area"></div><div id="notice"></div>
+    <footer><span>Mindbody sales · internal preparation tool · Table-only export v4</span></footer>
+  </main>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    (() => {
+      "use strict";
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const fields = [
+        ["services", "Services sales", "Services Subtotals — Sales"],
+        ["onAccount", "Service sales — on account", "On-account service sales"],
+        ["serviceReturns", "Service returns", "Service Returns"],
+        ["products", "Product sales before tax", "Product Categories — Sales"],
+        ["lateCancel", "Late cancel fees", "Late cancel fees"],
+        ["productReturns", "Product returns", "Product Returns"],
+        ["tax", "Sales tax", "Tax"],
+        ["returnTax", "Return tax", "Return Tax"]
+      ];
+      const config = {company: "New Core Pilates LLC", address: "155 W 1st St, Oswego, NY 13126-2061", customer: "Mindbody"};
+      try { Object.assign(config, JSON.parse(localStorage.getItem("mindbody-invoice-settings") || "{}")); } catch (_) {}
+      const settings = {"company-name":"company","company-address":"address","customer-name":"customer"};
+      for (const [id,key] of Object.entries(settings)) {
+        const field = document.getElementById(id);
+        field.value = config[key];
+        field.addEventListener("change", () => {
+          config[key] = field.value.trim();
+          try { localStorage.setItem("mindbody-invoice-settings", JSON.stringify(config)); } catch (_) {}
+          render();
+        });
+      }
+      const state = { payouts: [], selected: "", groups: [], dcoReports: [], fileName: "", busy: false };
+      if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+      }
+      function money(cents) { return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100); }
+      function dateLabel(iso) {
+        if (!iso) return "";
+        const [year, month, day] = iso.split("-").map(Number);
+        return new Intl.DateTimeFormat("en-US", { month: "2-digit", day: "2-digit", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, day)));
+      }
+      function cents(value) {
+        if (typeof value === "number") return Math.round((value + Number.EPSILON) * 100);
+        if (value == null || String(value).trim() === "") return null;
+        const amount = Number(String(value).replace(/[$,\s]/g, ""));
+        return Number.isFinite(amount) ? Math.round((amount + Number.EPSILON) * 100) : null;
+      }
+      function dateIso(value) {
+        if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString().slice(0, 10);
+        if (typeof value === "number" && value > 20000 && value < 80000) {
+          const date = XLSX.SSF.parse_date_code(value);
+          return date ? `${date.y}-${String(date.m).padStart(2, "0")}-${String(date.d).padStart(2, "0")}` : null;
+        }
+        if (typeof value === "string") {
+          const match = value.trim().match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})$/);
+          if (match) {
+            const year = Number(match[3]) < 100 ? 2000 + Number(match[3]) : Number(match[3]);
+            return `${year}-${String(Number(match[1])).padStart(2, "0")}-${String(Number(match[2])).padStart(2, "0")}`;
+          }
+          const parsed = new Date(value);
+          if (!Number.isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
+        }
+        return null;
+      }
+      function notify(message, type = "error") {
+        $("#notice").innerHTML = message ? `<div class="notice ${type}" role="${type === "error" ? "alert" : "status"}">${escapeHtml(message)}</div>` : "";
+      }
+      function groupPayout(rows) {
+        const payouts = new Map();
+        for (const row of rows) {
+          const initiatedDate = dateIso(row.initiatedDate), transactionDate = dateIso(row.transactionDate);
+          const grossCents = cents(row.gross), feeCents = cents(row.fee), netCents = cents(row.net);
+          if (!initiatedDate || !transactionDate || grossCents == null || feeCents == null || netCents == null) continue;
+          if (!payouts.has(initiatedDate)) payouts.set(initiatedDate, new Map());
+          const periods = payouts.get(initiatedDate), month = transactionDate.slice(0, 7);
+          if (!periods.has(month)) periods.set(month, {month,startDate:transactionDate,endDate:transactionDate,grossCents:0,feeCents:0,netCents:0,exceptions:[]});
+          const period = periods.get(month);
+          period.startDate = transactionDate < period.startDate ? transactionDate : period.startDate;
+          period.endDate = transactionDate > period.endDate ? transactionDate : period.endDate;
+          period.grossCents += grossCents; period.feeCents += feeCents; period.netCents += netCents;
+          const ref = row.orderId ? "Order " + row.orderId + ": " : "";
+          if (grossCents > 0 && feeCents < 0 && -feeCents/grossCents > .05) period.exceptions.push(ref + "High fee " + money(-feeCents) + " on " + money(grossCents) + " (" + (-feeCents/grossCents*100).toFixed(2) + "%).");
+          if (feeCents > 0) period.exceptions.push(ref + "Positive fee adjustment: " + money(feeCents));
+        }
+        return [...payouts.entries()].map(([initiatedDate,periods]) => ({initiatedDate,periods:[...periods.values()].sort((a,b)=>a.month.localeCompare(b.month))})).sort((a,b)=>b.initiatedDate.localeCompare(a.initiatedDate));
+      }
+      function draftReference(group) {
+        return "MB-" + group.startDate.replace(/-/g,"") + "-" + group.endDate.replace(/-/g,"") + "-" + state.selected.replace(/-/g,"");
+      }
+      function invoiceResult(group) {
+        if (!fieldsComplete(group)) return null;
+        const v=group.values;
+        const subtotal=v.services+v.onAccount-v.serviceReturns+v.products+v.lateCancel-v.productReturns+v.tax-v.returnTax;
+        const fees=-group.feeCents;
+        return {dco:subtotal,originalDco:group.originalDco,fees,total:subtotal-fees,
+          grossMatches:group.originalDco===group.grossCents,
+          subtotalMatches:subtotal===group.originalDco,
+          payoutMatches:group.grossCents+group.feeCents===group.netCents,
+          invoiceMatches:subtotal-fees===group.netCents};
+      }
+      function fieldsComplete(group) { return fields.every(([key])=>Number.isInteger(group.values[key]) && group.values[key]>=0); }
+      function checksPass(result) {return !!result && result.grossMatches && result.subtotalMatches && result.payoutMatches && result.invoiceMatches;}
+      function groupReady(group) {
+        return !!(group.pdfId && group.periodMatches &&
+          group.feeCents<=0 && checksPass(invoiceResult(group)) && invoiceResult(group).total>=0 &&
+          (!group.exceptions.length || group.reviewed) && config.company && config.customer);
+      }
+      function canExport() { return state.groups.some(groupReady); }
+      async function parsePayout(file) {
+        if (!window.XLSX) throw new Error("Excel reader did not load. Check your internet connection and reload this page.");
+        const workbook = XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        if (!sheet) throw new Error("The workbook does not contain a worksheet.");
+        const rows = XLSX.utils.sheet_to_json(sheet, { defval: null, raw: true });
+        if (!rows.length) throw new Error("The payout workbook contains no transaction rows.");
+        const normalize = value => String(value ?? "").trim().toLowerCase().replace(/[^a-z]/g, "");
+        const map = new Map(Object.keys(rows[0]).map(key => [normalize(key), key]));
+        const aliases = { initiatedDate: "initiateddepositdate", transactionDate: "transactiondate", gross: "gross", fee: "fee", net: "totalamount" };
+        for (const [field, header] of Object.entries(aliases)) if (!map.has(header)) throw new Error(`Missing payout report column: ${header}.`);
+        const normalizedRows = rows.map(row => ({...Object.fromEntries(Object.entries(aliases).map(([field, header]) => [field, row[map.get(header)]])),orderId:row[map.get("saleorderid")],type:row[map.get("type")]}));
+        const payouts = groupPayout(normalizedRows);
+        if (!payouts.length) throw new Error("No payout rows with valid dates and amounts were found.");
+        return payouts;
+      }
+      async function readPdf(file) {
+        if (!window.pdfjsLib) throw new Error("PDF reader did not load. Check your internet connection and reload.");
+        const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+        const rows=[];
+        for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
+          const page=await pdf.getPage(pageNo), content=await page.getTextContent(), grouped=[];
+          for(const item of content.items){
+            const text=item.str.trim(); if(!text) continue;
+            const x=item.transform[4],y=item.transform[5];
+            let row=grouped.find(r=>Math.abs(r.y-y)<1.3);
+            if(!row){row={page:pageNo,y,cells:[]};grouped.push(row);}
+            row.cells.push({text,x});
+          }
+          grouped.sort((a,b)=>b.y-a.y);
+          for(const row of grouped){
+            row.cells.sort((a,b)=>a.x-b.x);
+            row.text=row.cells.map(c=>c.text).join(" ").replace(/\s+/g," ");
+            rows.push(row);
+          }
+        }
+        const text=rows.map(r=>r.text).join(" ");
+        const startMatch=text.match(/Start\s*date\s*:\s*(\d{1,2}\/\d{1,2}\/\d{4})/i);
+        const endMatch=text.match(/End\s*date\s*:\s*(\d{1,2}\/\d{1,2}\/\d{4})/i);
+        const startDate=startMatch?dateIso(startMatch[1]):null,endDate=endMatch?dateIso(endMatch[1]):null;
+        const serviceIndex=rows.findIndex(r=>/Services\s+Subtotals?/i.test(r.text));
+        const headerIndex=rows.findIndex(r=>/Service\s+categories/i.test(r.text)&&/Sales/i.test(r.text)&&/Returns/i.test(r.text));
+        const productIndex=rows.findIndex(r=>/^Product\s+Categories/i.test(r.text));
+        const totalIndex=rows.findIndex(r=>/Total\s+Payments:/i.test(r.text));
+        const receiptIndex=rows.findIndex(r=>/Total\s+Receipts:/i.test(r.text));
+        const paymentHeader=rows.find(r=>/Payment Type/i.test(r.text)&&/Receipts/i.test(r.text)&&/Return Tax/i.test(r.text));
+        const suggestions={},exceptions=[];
+        const serviceRow=rows[serviceIndex],totalRow=rows[totalIndex],receiptRow=rows[receiptIndex],header=rows[headerIndex];
+        const xOf=(r,re,fallback)=>r?.cells.find(c=>re.test(c.text))?.x??fallback;
+        const salesX=xOf(header,/^Sales$/i,204.3),returnsX=xOf(header,/^Returns$/i,336.4);
+        const taxX=xOf(paymentHeader,/^Tax$/i,253.6),returnTaxX=xOf(paymentHeader,/^Return Tax$/i,358.1);
+        const totalX=xOf(header,/^Total$/i,446.4);
+        function amountAt(row,x){
+          if(!row)return null;
+          const cell=row.cells.filter(c=>Math.abs(c.x-x)<=10).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).find(c=>/\d[\d,]*\.\d{2}/.test(c.text));
+          if(!cell)return null;
+          const m=cell.text.match(/\d[\d,]*\.\d{2}/);return m?Math.round(Number(m[0].replace(/,/g,""))*100):null;
+        }
+        const dcoTotal=amountAt(totalRow,totalX);
+        if(header && serviceRow && totalRow && totalIndex>serviceIndex){
+          const serviceSales=amountAt(serviceRow,salesX);
+          if(serviceSales!==null){suggestions.services=serviceSales;suggestions.serviceReturns=amountAt(serviceRow,returnsX)??0;}
+          if(productIndex>serviceIndex && totalIndex>productIndex){
+            const productRows=rows.slice(productIndex+1,totalIndex);
+            const sales=productRows.map(r=>amountAt(r,salesX)).filter(Number.isInteger);
+            if(sales.length || !productRows.length){
+              suggestions.products=sales.reduce((a,b)=>a+b,0);
+              suggestions.productReturns=productRows.reduce((a,r)=>a+(amountAt(r,returnsX)??0),0);
+            }
+          }
+          // Totals include category sales; do not guess separate special amounts.
+          const categoryText=rows.slice(headerIndex,totalIndex+1).map(r=>r.text).join(" ");
+          if(!/on[\s-]*account/i.test(categoryText))suggestions.onAccount=0;
+          else exceptions.push("On-account sales detected: verify classification and correct the amounts without double-counting.");
+          if(!/late[\s-]*cancel/i.test(categoryText))suggestions.lateCancel=0;
+          else exceptions.push("Late cancellation fees detected: verify classification and correct the amounts without double-counting.");
+        }
+        if(paymentHeader && receiptRow && dcoTotal!==null){
+          suggestions.tax=amountAt(receiptRow,taxX)??0;
+          suggestions.returnTax=amountAt(receiptRow,returnTaxX)??0;
+          const paymentRows=rows.slice(rows.indexOf(paymentHeader)+1,receiptIndex);
+          for(const row of paymentRows){
+            if(/^(Cash|Check|Cheque|Gift Card|On Account|Other)\b/i.test(row.text) && /\$\s*[1-9]/.test(row.text)) exceptions.push("Non-card or special payment detected: "+row.text.split(/\s+\$/)[0]+". Review before booking.");
+          }
+        }
+        return {suggestions,startDate,endDate,dcoTotal,exceptions,hasText:rows.length>0};
+      }
+      function tieout(label, passes, left, right) {
+        return `<div class="tieout ${passes ? "pass" : "fail"}"><span class="tieout-icon">${passes ? "✓" : "!"}</span><div><b>${escapeHtml(label)}</b><small>${escapeHtml(left)} ${passes ? "=" : "≠"} ${escapeHtml(right)}</small></div></div>`;
+      }
+      function getDcoReport(id) { return state.dcoReports.find(report => report.id === id); }
+      function applyDcoReport(group, reportId) {
+        const report=getDcoReport(reportId);
+        group.pdfId=report?report.id:"";group.values=Object.fromEntries(fields.map(([key])=>[key,null]));
+        group.suggestions=[];group.warning="";group.periodMatches=false;group.originalDco=null;group.reviewed=false;
+        group.exceptions=[...group.payoutExceptions];
+        if(!report)return;
+        group.originalDco=report.dcoTotal;Object.assign(group.values,report.suggestions);
+        group.suggestions=Object.keys(report.suggestions);group.exceptions.push(...report.exceptions);
+        group.periodMatches=group.startDate===report.startDate && group.endDate===report.endDate;
+        if(!report.hasText)group.warning="No selectable PDF text. Use an electronic DCO report.";
+        else if(!group.periodMatches)group.warning="PDF start/end dates do not match this sales period.";
+        else if(group.originalDco===null)group.warning="Original DCO total could not be found. Check the PDF format.";
+        else if(!fieldsComplete(group))group.warning="Some amounts could not be identified. Review and correct them.";
+        else group.warning="DCO extracted automatically. Review the invoice and tie-outs.";
+      }
+      function autoAttachDcos() {
+        const assigned=new Set(state.groups.map(g=>g.pdfId).filter(Boolean));
+        for(const group of state.groups){
+          if(group.pdfId)continue;
+          const matches=state.dcoReports.filter(r=>!assigned.has(r.id)&&r.startDate===group.startDate&&r.endDate===group.endDate);
+          if(matches.length===1){applyDcoReport(group,matches[0].id);assigned.add(matches[0].id);}
+        }
+      }
+      function invoiceLines(group) {
+        const v=group.values,period=group.startDate.slice(5).replace("-","/")+"–"+group.endDate.slice(5).replace("-","/");
+        return [
+          ["Service Sales","Service Sales",1,v.services],
+          ["Service Sales","Service Sales - Misc On Account",1,v.onAccount],
+          ["Discounts/Refunds/Returns","Discounts/Refunds/Returns - Service Sales",-1,v.serviceReturns],
+          ["Product Sales","Product Sales",1,v.products],
+          ["Late Cancel Fees","Late Cancel Fees",1,v.lateCancel],
+          ["Discounts/Refunds/Returns","Discounts/Refunds/Returns - Product Sales",-1,v.productReturns],
+          ["Sales Tax","Sales Tax (On Product Sales Only)",1,v.tax],
+          ["Sales Tax","Sales Tax (On Product Sales Only) - Returns",-1,v.returnTax],
+          ["Credit Card Fees","Credit Card Fees "+period,-1,-group.feeCents]
+        ].map(([item,description,qty,rate])=>({item,description,qty,rate,amount:qty*rate}));
+      }
+      function invoicePreview(group,index) {
+        const result=invoiceResult(group);
+        if(!result || !group.pdfId || !group.periodMatches)return "";
+        return `<section class="invoice-preview"><h3>Invoice preview</h3><b>${escapeHtml(config.company)}</b><p>${escapeHtml(config.address)}</p><p>Bill to: ${escapeHtml(config.customer)} &nbsp; | &nbsp; Invoice no.: Assigned in QBO</p><p>Invoice date: ${dateLabel(group.endDate)} &nbsp; | &nbsp; Due date: ${dateLabel(state.selected)}</p>
+          <table><thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>
+          ${invoiceLines(group).map((l,i)=>`${i===8?`<tr><td colspan="3"><b>Subtotal</b></td><td><b>${money(result.dco)}</b></td></tr>`:""}<tr><td>${escapeHtml(l.description)}</td><td>${l.qty}</td><td>${money(l.rate)}</td><td>${money(l.amount)}</td></tr>`).join("")}
+          <tr class="invoice-total"><td colspan="3">Invoice total</td><td>${money(result.total)}</td></tr></tbody></table>
+          <p class="field-hint">Draft reference: ${draftReference(group)}. Payment not verified from bank records.</p>
+          <div class="invoice-actions"><button type="button" data-pdf="${index}" ${groupReady(group)?"":"disabled"}>Download PDF invoice</button><button type="button" data-xlsx="${index}" ${groupReady(group)?"":"disabled"}>Download Excel table only</button></div></section>`;
+      }
+      function renderGroup(group, index, initiatedDate) {
+        const result = fieldsComplete(group) ? invoiceResult(group) : null;
+        const matches = checksPass(result);
+        const status = !group.pdfId ? "Pending DCO PDF" : !group.periodMatches ? "DCO period mismatch" : !result ? "Review missing DCO values" : !matches ? "Tie-out mismatch" : groupReady(group) ? "Ready to export" : "Review invoice settings / exceptions";
+        const selectedReport = getDcoReport(group.pdfId);
+        const availableReports = state.dcoReports.filter(report =>
+          report.id === group.pdfId || !state.groups.some((other, otherIndex) => otherIndex !== index && other.pdfId === report.id)
+        );
+        return `<article class="period-card" data-index="${index}">
+          <div class="period-card-head"><div><span class="period-tag">${escapeHtml(group.month)}</span><h3>${dateLabel(group.startDate)} – ${dateLabel(group.endDate)}</h3><p>Due date: ${dateLabel(initiatedDate)} <span class="dot">·</span> Invoice date: ${dateLabel(group.endDate)}</p></div><span class="status-chip ${!group.pdfId || !result ? "pending" : groupReady(group) ? "pass" : "fail"}">${status}</span></div>
+          <div class="period-grid"><div class="period-left">
+            <div class="dco-period-picker"><label for="dco-select-${index}">Daily Closeout PDF for this period</label><select id="dco-select-${index}" data-dco-select="${index}"><option value="">${state.dcoReports.length ? "Select an uploaded DCO report" : "Upload a DCO PDF above first"}</option>${availableReports.map(report => `<option value="${escapeHtml(report.id)}" ${report.id === group.pdfId ? "selected" : ""}>${escapeHtml(report.fileName)}</option>`).join("")}</select></div>
+            ${selectedReport && group.suggestions.length ? `<p class="inline-warning">${group.suggestions.length} DCO amounts extracted.</p>` : ""}
+            ${group.warning ? `<p class="inline-warning">${escapeHtml(group.warning)}</p>` : ""}
+            <details class="dco-fields" ${!fieldsComplete(group) && group.pdfId ? "open" : ""}><summary class="detail-toggle">Review / correct extracted DCO amounts</summary><div class="table-head"><span>DCO amount</span><span>Amount ($)</span></div>
+              ${fields.map(([key, label, description]) => `<label class="amount-row" title="${escapeHtml(description)}"><span>${escapeHtml(label)}</span><input data-field="${key}" data-index="${index}" type="number" step="0.01" min="0" value="${group.values[key] == null ? "" : (group.values[key] / 100).toFixed(2)}" placeholder="0.00" aria-label="${escapeHtml(label)} in dollars"></label>`).join("")}
+              <div class="amount-total"><b>DCO subtotal</b><strong>${result ? money(result.dco) : "—"}</strong></div>
+            </details>
+          </div><aside class="period-right">
+            <div class="summary-label">PAYOUT TOTALS FOR THIS MONTH</div><div class="summary-line"><span>Gross sales</span><b>${money(group.grossCents)}</b></div><div class="summary-line"><span>Card fees</span><b>${money(-group.feeCents)}</b></div><div class="summary-line payout-net"><span>Net payout</span><b>${money(group.netCents)}</b></div>
+            ${result ? `<div class="tieouts">${tieout("DCO total = payout gross", result.grossMatches, result.originalDco==null?"Not extracted":money(result.originalDco), money(group.grossCents))}${tieout("Invoice subtotal = original DCO", result.subtotalMatches, money(result.dco), result.originalDco==null?"Not extracted":money(result.originalDco))}${tieout("Payout gross − fees = net", result.payoutMatches, `${money(group.grossCents)} − ${money(result.fees)}`, money(group.netCents))}${tieout("Invoice total = net payout", result.invoiceMatches, money(result.total), money(group.netCents))}</div>` : `<div class="tieouts empty-tieouts">Upload a matching DCO PDF or review unresolved amounts.</div>`}
+            ${group.feeCents > 0 ? `<div class="tieout fail"><span class="tieout-icon">!</span><div><b>Unsupported fee adjustment</b><small>The SOP does not define how to record a positive fee adjustment.</small></div></div>` : ""}
+            ${result && result.total < 0 ? `<div class="tieout fail"><span class="tieout-icon">!</span><div><b>Negative invoice total</b><small>QuickBooks does not save invoices with a negative total.</small></div></div>` : ""}
+            ${group.exceptions.length ? `<div class="warning-box"><b>Reviewer attention</b><ul>${group.exceptions.map(e=>`<li>${escapeHtml(e)}</li>`).join("")}</ul><label><input type="checkbox" data-review="${index}" ${group.reviewed?"checked":""}> Reviewed and approved for invoice preparation</label></div>`:""}
+          </aside></div>${invoicePreview(group,index)}</article>`;
+      }
+      function render() {
+        const payout = state.payouts.find(item => item.initiatedDate === state.selected);
+        $("#payout-name").textContent = state.fileName || "Choose a payout workbook";
+        $("#payout-label").classList.toggle("has-file", Boolean(state.fileName));
+        $("#payout-label .upload-icon").textContent = state.fileName ? "✓" : "↑";
+        $("#dco-name").textContent = state.dcoReports.length ? `${state.dcoReports.length} DCO PDF${state.dcoReports.length === 1 ? "" : "s"} uploaded` : "Choose DCO PDF report(s)";
+        $("#dco-label").classList.toggle("has-file", state.dcoReports.length > 0);
+        $("#dco-label .upload-icon").textContent = state.dcoReports.length ? "✓" : "↑";
+        $("#dco-upload-list").innerHTML = state.dcoReports.length
+          ? state.dcoReports.map(report => {
+            const assignedGroup = state.groups.find(group => group.pdfId === report.id);
+            return `<p>${escapeHtml(report.fileName)}${assignedGroup ? ` · matched to ${escapeHtml(assignedGroup.month)}` : payout ? " · select this report in the matching sales period" : " · ready to match by report dates"}</p>`;
+          }).join("")
+          : "";
+        $("#payout-picker").innerHTML = state.payouts.length ? `<div class="field-row payout-select-row"><label for="payout-select">Initiated deposit date</label><select id="payout-select">${state.payouts.map(item => `<option value="${item.initiatedDate}" ${item.initiatedDate === state.selected ? "selected" : ""}>${dateLabel(item.initiatedDate)} · ${item.periods.length} sales month${item.periods.length === 1 ? "" : "s"}</option>`).join("")}</select><span class="field-hint">Only the chosen payout is included in this report.</span></div>` : "";
+        $("#periods").hidden = !payout;
+        $("#periods").innerHTML = payout ? `<div class="panel-heading period-heading"><div><span class="section-number">2</span><h2>Sales periods</h2></div><p>Payout initiated ${dateLabel(state.selected)} · Automatically split at month-end</p></div>${state.groups.map((group, index) => renderGroup(group, index, state.selected)).join("")}` : "";
+        $("#export-area").innerHTML = payout ? `<section class="export-panel"><div><p class="eyebrow">PAYOUT RECONCILIATION</p><h2>Download completed invoices</h2><p>Excel contains invoice line items only. Missing or unreconciled periods remain pending on this screen.</p></div><button class="primary-button" id="export-button" ${canExport() && !state.busy ? "" : "disabled"}>${state.busy ? "Preparing…" : "Download Excel table only ↓"}</button></section>` : "";
+        $("#payout-select")?.addEventListener("change", event => {
+          state.selected = event.target.value;
+          const selected = state.payouts.find(item => item.initiatedDate === state.selected);
+          state.groups = selected.periods.map(period => newGroup(period));
+          autoAttachDcos();
+          notify(""); render();
+        });
+        document.querySelectorAll("[data-dco-select]").forEach(input => input.addEventListener("change", handleDcoSelect));
+        document.querySelectorAll("[data-field]").forEach(input => input.addEventListener("change", handleAmount));
+        document.querySelectorAll("[data-review]").forEach(el=>el.addEventListener("change",()=>{state.groups[Number(el.dataset.review)].reviewed=el.checked;render();}));
+        document.querySelectorAll("[data-pdf]").forEach(el=>el.addEventListener("click",()=>downloadPdf(state.groups[Number(el.dataset.pdf)])));
+        document.querySelectorAll("[data-xlsx]").forEach(el=>el.addEventListener("click",()=>exportWorkbook([state.groups[Number(el.dataset.xlsx)]])));
+        $("#export-button")?.addEventListener("click",()=>exportWorkbook());
+      }
+      function newGroup(period) {
+        return { ...period, payoutExceptions:[...period.exceptions], exceptions:[...period.exceptions], reviewed:false, originalDco:null, pdfId: "", periodMatches: false, values: Object.fromEntries(fields.map(([key]) => [key, null])), suggestions: [], warning: "" };
+      }
+      $("#payout-file").addEventListener("change", async event => {
+        const file = event.target.files?.[0]; if (!file) return;
+        try {
+          state.busy = true; notify("Reading payout workbook…", "success");
+          state.payouts = await parsePayout(file); state.fileName = file.name;
+          state.selected = state.payouts[0].initiatedDate; state.groups = state.payouts[0].periods.map(newGroup);
+          autoAttachDcos();
+          notify(""); render();
+        } catch (error) { notify(error.message || "Could not read the payout workbook."); }
+        finally { state.busy = false; render(); }
+      });
+      $("#dco-files").addEventListener("change", async event => {
+        const files = [...event.target.files];
+        event.target.value = "";
+        if (!files.length) return;
+        const errors = [];
+        for (const file of files) {
+          const id = `${file.name}|${file.size}|${file.lastModified}`;
+          if (state.dcoReports.some(report => report.id === id)) continue;
+          try {
+            const parsed = await readPdf(file);
+            state.dcoReports.push({ id, fileName: file.name, ...parsed });
+          } catch (error) {
+            errors.push(`${file.name}: ${error.message}`);
+          }
+        }
+        autoAttachDcos();
+        render();
+        notify(errors.length ? `Could not read: ${errors.join("; ")}` : "", errors.length ? "error" : "success");
+      });
+      function handleDcoSelect(event) {
+        const group = state.groups[Number(event.target.dataset.dcoSelect)];
+        applyDcoReport(group, event.target.value);
+        render();
+      }
+      function handleAmount(event) {
+        const group = state.groups[Number(event.target.dataset.index)], amount = cents(event.target.value);
+        group.values[event.target.dataset.field] = amount;
+        render();
+      }
+      function exportWorkbook(requested=state.groups) {
+        const groups=requested.filter(groupReady);
+        if(!groups.length){notify("No reconciled period is available. Upload a matching DCO or resolve the highlighted exceptions.");return;}
+        try{
+          if (!window.XLSX || typeof XLSX.write !== "function") throw new Error("Excel library did not load completely. Reload this page with internet access.");
+          const wb=XLSX.utils.book_new();
+          wb.Props={Title:"Mindbody invoice preparation",Author:"Mindbody invoice prep"};
+          for(const group of groups){
+            const result=invoiceResult(group);
+            const rows=[["Product/service","Description","Qty","Rate","Amount"]];
+            for(const [i,l] of invoiceLines(group).entries()){
+              if(i===8)rows.push(["","Subtotal","","",result.dco/100]);
+              rows.push([l.item,l.description,l.qty,l.rate/100,l.amount/100]);
+            }
+            rows.push(["","Invoice total","","",result.total/100]);
+            const ws=XLSX.utils.aoa_to_sheet(rows);
+            ws["!cols"]=[{wch:31},{wch:55},{wch:10},{wch:16},{wch:16}];
+            for(let r=1;r<rows.length;r++)for(const c of [3,4]){
+              const cell=ws[XLSX.utils.encode_cell({r,c})];if(cell?.t==="n")cell.z='$#,##0.00;[Red]-$#,##0.00';
+            }
+            XLSX.utils.book_append_sheet(wb,ws,"Invoice "+group.endDate);
+          }
+          const name=groups.length===1 ? "Mindbody_Invoice_Table_"+groups[0].startDate+"_to_"+groups[0].endDate+".xlsx" : "Mindbody_Invoice_Tables_"+state.selected+".xlsx";
+          const data=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+          if(!data || !data.byteLength) throw new Error("Excel workbook is empty.");
+          saveDownload(new Blob([data],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),name);
+          notify("Excel workbook prepared. Check your browser downloads.","success");
+        }catch(error){notify("Could not create workbook: "+error.message);}
+      }
+      // A small, self-contained, single-page PDF writer. No extra external dependency.
+      function buildPdf(group) {
+        const r=invoiceResult(group),commands=[];
+        const ascii=v=>String(v).replace(/[–—]/g,"-").replace(/[^\x20-\x7e]/g,"?").replace(/([\\()])/g,"\\$1");
+        const txt=(x,y,v,size=10,bold=false)=>commands.push("BT /"+(bold?"F2":"F1")+" "+size+" Tf "+x+" "+y+" Td ("+ascii(v)+") Tj ET");
+        const line=(y)=>commands.push("0.85 0.88 0.86 RG 36 "+y+" m 576 "+y+" l S");
+        const moneyText=c=>(c<0?"-":"")+"$"+(Math.abs(c)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+        const right=(x,y,v,size=10,bold=false)=>txt(x-String(v).length*size*.55,y,v,size,bold);
+        txt(36,742,"INVOICE",26,true);txt(36,718,config.company,13,true);txt(36,702,config.address,9);
+        line(685);txt(36,665,"Bill to",10,true);txt(36,648,config.customer,12);
+        txt(370,665,"Invoice no.: Assigned in QBO");txt(370,648,"Invoice date: "+dateLabel(group.endDate));txt(370,631,"Due date: "+dateLabel(state.selected));
+        txt(36,613,"Sales period: "+dateLabel(group.startDate)+" - "+dateLabel(group.endDate),10);
+        commands.push("0.90 0.94 0.91 rg 36 577 540 23 re f 0 0 0 rg");
+        txt(42,585,"Product / service",9,true);txt(194,585,"Description",9,true);right(435,585,"Qty",9,true);right(502,585,"Rate",9,true);right(570,585,"Amount",9,true);
+        let y=557;
+        const wrap=(str,max)=>{const words=str.split(" "),lines=[];let l="";for(const w of words){if(l && (l+" "+w).length>max){lines.push(l);l=w;}else l+=(l?" ":"")+w;}if(l)lines.push(l);return lines;};
+        for(const [i,l] of invoiceLines(group).entries()){
+          if(i===8){txt(194,y,"Subtotal",10,true);right(570,y,moneyText(r.dco),10,true);line(y-8);y-=25;}
+          const a=wrap(l.item,25),b=wrap(l.description,38);
+          a.forEach((t,j)=>txt(42,y-j*11,t,9));b.forEach((t,j)=>txt(194,y-j*11,t,9));
+          right(435,y,String(l.qty),9);right(502,y,moneyText(l.rate),9);right(570,y,moneyText(l.amount),9);
+          y-=Math.max(a.length,b.length)*11+13;line(y+12);
+        }
+        y-=15;txt(312,y,"Invoice total",13,true);right(570,y,moneyText(r.total),13,true);
+        y-=25;txt(36,y,"Payment status: not verified from bank records.",9);
+        y-=15;txt(36,y,"Draft reference: "+draftReference(group)+" - assign invoice no. in QBO.",9);
+        const stream=commands.join("\n")+"\n";
+        const objects=["<< /Type /Catalog /Pages 2 0 R >>","<< /Type /Pages /Kids [3 0 R] /Count 1 >>","<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>","<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>","<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>","<< /Length "+stream.length+" >>\nstream\n"+stream+"endstream"];
+        let pdf="%PDF-1.4\n",offsets=[0];
+        objects.forEach((o,i)=>{offsets.push(pdf.length);pdf+=(i+1)+" 0 obj\n"+o+"\nendobj\n";});
+        const start=pdf.length;
+        pdf+="xref\n0 "+offsets.length+"\n0000000000 65535 f \n"+offsets.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+offsets.length+" /Root 1 0 R >>\nstartxref\n"+start+"\n%%EOF\n";
+        return pdf;
+      }
+      function saveDownload(blob,name) {
+        const url=URL.createObjectURL(blob);
+        const a=document.createElement("a");
+        a.href=url;a.download=name;a.style.display="none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},30000);
+      }
+      function downloadPdf(group){
+        if(!groupReady(group)){notify("This period is not reconciled yet.");return;}
+        saveDownload(new Blob([buildPdf(group)],{type:"application/pdf"}),"Mindbody_Invoice_"+draftReference(group)+".pdf");
+        notify("PDF prepared. Check your browser downloads.","success");
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
