@@ -247,11 +247,9 @@
       function checksPass(result) {return !!result && result.grossMatches && result.subtotalMatches && result.payoutMatches && result.invoiceMatches;}
       function groupReady(group) {
         return !!(group.pdfId && group.periodMatches &&
-          (!group.validationWarnings.length || group.validationReviewed) &&
           group.feeCents<=0 && checksPass(invoiceResult(group)) && invoiceResult(group).total>=0 &&
-          (!group.exceptions.length || group.reviewed) && config.company && config.customer);
+          config.company && config.customer);
       }
-      function canExport() { return state.groups.some(groupReady); }
       async function parsePayout(file) {
         if (!window.XLSX) throw new Error("Excel reader did not load. Check your internet connection and reload this page.");
         const workbook = XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true });
@@ -388,16 +386,15 @@
       function applyDcoReport(group, reportId) {
         const report=getDcoReport(reportId);
         group.pdfId=report?report.id:"";group.values=Object.fromEntries(fields.map(([key])=>[key,null]));
-        group.suggestions=[];group.warning="";group.periodMatches=false;group.originalDco=null;group.reviewed=false;group.validationWarnings=[];group.validationReviewed=false;
+        group.suggestions=[];group.warning="";group.periodMatches=false;group.originalDco=null;
         group.exceptions=[...group.payoutExceptions];
         if(!report)return;
         group.originalDco=report.dcoTotal;Object.assign(group.values,report.suggestions);
         group.suggestions=Object.keys(report.suggestions);group.exceptions.push(...report.exceptions);
-        group.validationWarnings=[...(report.warnings||[])];
         group.periodMatches=group.startDate===report.startDate && group.endDate===report.endDate;
         if(!report.hasText)group.warning="No selectable PDF text. Use an electronic DCO report.";
         else if(!group.periodMatches)group.warning="PDF start/end dates do not match this sales period.";
-        else if(group.validationWarnings.length)group.warning=group.validationWarnings.join(" ");
+        else if(report.warnings?.length)group.warning=report.warnings.join(" ");
         else if(!fieldsComplete(group))group.warning="Some amounts could not be identified. Review and correct them.";
         else group.warning="DCO extracted automatically. Review the invoice and tie-outs.";
       }
@@ -421,7 +418,7 @@
           ["Sales Tax","Sales Tax (On Product Sales Only)",1,v.tax],
           ["Sales Tax","Sales Tax (On Product Sales Only) - Returns",-1,0],
           ["Credit Card Fees","Credit Card Fees",-1,Math.abs(group.feeCents)]
-        ].map(([item,description,qty,rate])=>({item,description,qty,rate,amount:qty*rate}));
+        ].map(([item,description,qty,rate])=>({item,description,qty,rate,amount:rate==null?null:qty*rate}));
       }
       function dcoTableRows(group) {
         const keys=["services","onAccount","serviceReturns","products","lateCancel","productReturns","tax",null,null];
@@ -432,13 +429,13 @@
       }
       function invoicePreview(group,index) {
         const result=invoiceResult(group);
-        if(!result || !group.pdfId || !group.periodMatches)return "";
+        if(!group.pdfId || !group.periodMatches)return "";
         return `<section class="invoice-preview"><h3>Invoice preview</h3><b>${escapeHtml(config.company)}</b><p>${escapeHtml(config.address)}</p><p>Bill to: ${escapeHtml(config.customer)} &nbsp; | &nbsp; Invoice no.: Assigned in QBO</p><p>Invoice date: ${dateLabel(group.endDate)} &nbsp; | &nbsp; Due date: ${dateLabel(state.selected)}</p>
           <table><thead><tr><th>Product/Service</th><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>
-          ${invoiceLines(group).map(l=>`<tr><td>${escapeHtml(l.item)}</td><td>${escapeHtml(l.description)}</td><td>${l.qty}</td><td>${rateText(l.rate)}</td><td>${amountText(l.amount)}</td></tr>`).join("")}</tbody></table>
-          <p class="invoice-summary">Invoice total: <b>${amountText(result.total)}</b></p>
+          ${invoiceLines(group).map(l=>`<tr><td>${escapeHtml(l.item)}</td><td>${escapeHtml(l.description)}</td><td>${l.qty}</td><td>${l.rate==null?"":rateText(l.rate)}</td><td>${l.amount==null?"":amountText(l.amount)}</td></tr>`).join("")}</tbody></table>
+          ${result?`<p class="invoice-summary">Invoice total: <b>${amountText(result.total)}</b></p>`:""}
           <p class="field-hint">Draft reference: ${draftReference(group)}. Payment not verified from bank records.</p>
-          <div class="invoice-actions"><button type="button" data-pdf="${index}" ${groupReady(group)?"":"disabled"}>Download PDF invoice</button><button type="button" data-xlsx="${index}" ${groupReady(group)?"":"disabled"}>Download Excel table only</button></div></section>`;
+          <div class="invoice-actions"><button type="button" data-pdf="${index}" ${groupReady(group)?"":"disabled"}>Download PDF invoice</button><button type="button" data-xlsx="${index}">Download Excel table only</button></div></section>`;
       }
       function renderGroup(group, index, initiatedDate) {
         const result = fieldsComplete(group) ? invoiceResult(group) : null;
@@ -453,8 +450,7 @@
           <div class="period-grid"><div class="period-left">
             <div class="dco-period-picker"><label for="dco-select-${index}">Daily Closeout PDF for this period</label><select id="dco-select-${index}" data-dco-select="${index}"><option value="">${state.dcoReports.length ? "Select an uploaded DCO report" : "Upload a DCO PDF above first"}</option>${availableReports.map(report => `<option value="${escapeHtml(report.id)}" ${report.id === group.pdfId ? "selected" : ""}>${escapeHtml(report.fileName)}</option>`).join("")}</select></div>
             ${selectedReport && group.suggestions.length ? `<p class="inline-warning">${group.suggestions.length} DCO amounts extracted.</p>` : ""}
-            ${group.warning && (!group.validationWarnings.length || !group.periodMatches) ? `<p class="inline-warning">${escapeHtml(group.warning)}</p>` : ""}
-            ${group.validationWarnings.length ? `<div class="warning-box"><b>PDF validation required</b><ul>${group.validationWarnings.map(w=>`<li>${escapeHtml(w)}</li>`).join("")}</ul><label><input type="checkbox" data-validation-review="${index}" ${group.validationReviewed?"checked":""} ${fieldsComplete(group)?"":"disabled"}> I checked and corrected the table values</label></div>` : ""}
+            ${group.warning ? `<p class="inline-warning">${escapeHtml(group.warning)}</p>` : ""}
             <details class="dco-fields" ${!fieldsComplete(group) && group.pdfId ? "open" : ""}><summary class="detail-toggle">Review / correct extracted DCO amounts</summary>
               <table class="dco-table"><thead><tr><th>Product/Service</th><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>
               ${dcoTableRows(group).map(row => `<tr>
@@ -472,7 +468,7 @@
             ${result ? `<div class="tieouts">${tieout("DCO total = payout gross", result.grossMatches, result.originalDco==null?"Not extracted":money(result.originalDco), money(group.grossCents))}${tieout("Invoice subtotal = original DCO", result.subtotalMatches, money(result.dco), result.originalDco==null?"Not extracted":money(result.originalDco))}${tieout("Payout gross − fees = net", result.payoutMatches, `${money(group.grossCents)} − ${money(result.fees)}`, money(group.netCents))}${tieout("Invoice total = net payout", result.invoiceMatches, money(result.total), money(group.netCents))}</div>` : `<div class="tieouts empty-tieouts">Upload a matching DCO PDF or review unresolved amounts.</div>`}
             ${group.feeCents > 0 ? `<div class="tieout fail"><span class="tieout-icon">!</span><div><b>Unsupported fee adjustment</b><small>The SOP does not define how to record a positive fee adjustment.</small></div></div>` : ""}
             ${result && result.total < 0 ? `<div class="tieout fail"><span class="tieout-icon">!</span><div><b>Negative invoice total</b><small>QuickBooks does not save invoices with a negative total.</small></div></div>` : ""}
-            ${group.exceptions.length ? `<div class="warning-box"><b>Reviewer attention</b><ul>${group.exceptions.map(e=>`<li>${escapeHtml(e)}</li>`).join("")}</ul><label><input type="checkbox" data-review="${index}" ${group.reviewed?"checked":""}> Reviewed and approved for invoice preparation</label></div>`:""}
+            ${group.exceptions.length ? `<div class="warning-box"><b>Reviewer attention</b><ul>${group.exceptions.map(e=>`<li>${escapeHtml(e)}</li>`).join("")}</ul></div>`:""}
           </aside></div>${invoicePreview(group,index)}</article>`;
       }
       function render() {
@@ -492,7 +488,7 @@
         $("#payout-picker").innerHTML = state.payouts.length ? `<div class="field-row payout-select-row"><label for="payout-select">Initiated deposit date</label><select id="payout-select">${state.payouts.map(item => `<option value="${item.initiatedDate}" ${item.initiatedDate === state.selected ? "selected" : ""}>${dateLabel(item.initiatedDate)} · ${item.periods.length} sales month${item.periods.length === 1 ? "" : "s"}</option>`).join("")}</select><span class="field-hint">Only the chosen payout is included in this report.</span></div>` : "";
         $("#periods").hidden = !payout;
         $("#periods").innerHTML = payout ? `<div class="panel-heading period-heading"><div><span class="section-number">2</span><h2>Sales periods</h2></div><p>Payout initiated ${dateLabel(state.selected)} · Automatically split at month-end</p></div>${state.groups.map((group, index) => renderGroup(group, index, state.selected)).join("")}` : "";
-        $("#export-area").innerHTML = payout ? `<section class="export-panel"><div><p class="eyebrow">PAYOUT RECONCILIATION</p><h2>Download completed invoices</h2><p>Excel contains invoice line items only. Missing or unreconciled periods remain pending on this screen.</p></div><button class="primary-button" id="export-button" ${canExport() && !state.busy ? "" : "disabled"}>${state.busy ? "Preparing…" : "Download Excel table only ↓"}</button></section>` : "";
+        $("#export-area").innerHTML = payout ? `<section class="export-panel"><div><p class="eyebrow">PAYOUT RECONCILIATION</p><h2>Download invoice tables</h2><p>Excel contains the fixed invoice rows for the selected payout, including any amounts still left blank.</p></div><button class="primary-button" id="export-button" ${state.busy ? "disabled" : ""}>${state.busy ? "Preparing…" : "Download Excel table ↓"}</button></section>` : "";
         $("#payout-select")?.addEventListener("change", event => {
           state.selected = event.target.value;
           const selected = state.payouts.find(item => item.initiatedDate === state.selected);
@@ -502,14 +498,12 @@
         });
         document.querySelectorAll("[data-dco-select]").forEach(input => input.addEventListener("change", handleDcoSelect));
         document.querySelectorAll("[data-field]").forEach(input => input.addEventListener("change", handleAmount));
-        document.querySelectorAll("[data-validation-review]").forEach(input => input.addEventListener("change",()=>{state.groups[Number(input.dataset.validationReview)].validationReviewed=input.checked;render();}));
-        document.querySelectorAll("[data-review]").forEach(el=>el.addEventListener("change",()=>{state.groups[Number(el.dataset.review)].reviewed=el.checked;render();}));
         document.querySelectorAll("[data-pdf]").forEach(el=>el.addEventListener("click",()=>downloadPdf(state.groups[Number(el.dataset.pdf)])));
         document.querySelectorAll("[data-xlsx]").forEach(el=>el.addEventListener("click",()=>exportWorkbook([state.groups[Number(el.dataset.xlsx)]])));
         $("#export-button")?.addEventListener("click",()=>exportWorkbook());
       }
       function newGroup(period) {
-        return { ...period, payoutExceptions:[...period.exceptions], exceptions:[...period.exceptions], reviewed:false, originalDco:null, pdfId: "", periodMatches: false, values: Object.fromEntries(fields.map(([key]) => [key, null])), suggestions: [], warning: "", validationWarnings: [], validationReviewed:false };
+        return { ...period, payoutExceptions:[...period.exceptions], exceptions:[...period.exceptions], originalDco:null, pdfId: "", periodMatches: false, values: Object.fromEntries(fields.map(([key]) => [key, null])), suggestions: [], warning: "" };
       }
       $("#payout-file").addEventListener("change", async event => {
         const file = event.target.files?.[0]; if (!file) return;
@@ -550,20 +544,18 @@
         const group = state.groups[Number(event.target.dataset.index)], amount = cents(event.target.value);
         const key=event.target.dataset.field;
         group.values[key] = amount===null?null:key==="onAccount"?-Math.abs(amount):amount;
-        group.validationReviewed=false;
         render();
       }
       function exportWorkbook(requested=state.groups) {
-        const groups=requested.filter(groupReady);
-        if(!groups.length){notify("No reconciled period is available. Upload a matching DCO or resolve the highlighted exceptions.");return;}
+        const groups=requested;
+        if(!groups.length){notify("No sales period is available to export.");return;}
         try{
           if (!window.XLSX || typeof XLSX.write !== "function") throw new Error("Excel library did not load completely. Reload this page with internet access.");
           const wb=XLSX.utils.book_new();
           wb.Props={Title:"Mindbody invoice preparation",Author:"Mindbody invoice prep"};
           for(const group of groups){
-            const result=invoiceResult(group);
             const rows=[["Product/Service","Description","Qty","Rate","Amount"]];
-            for(const l of invoiceLines(group))rows.push([l.item,l.description,l.qty,l.rate/100,l.amount/100]);
+            for(const l of invoiceLines(group))rows.push([l.item,l.description,l.qty,l.rate==null?"":l.rate/100,l.amount==null?"":l.amount/100]);
             const ws=XLSX.utils.aoa_to_sheet(rows);
             ws["!cols"]=[{wch:31},{wch:55},{wch:10},{wch:16},{wch:16}];
             for(let r=1;r<rows.length;r++)for(const c of [2,3,4]){
